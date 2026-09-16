@@ -13,3 +13,17 @@ pip install llmcompressor==0.9.0 transformers==4.57.1
 ```python
 python3 qwen3-omni_fp8_ptpc_quant.py
 ```
+
+## Qwen3.8-Flash-Next PTPC FP8 Quantization with llm-compressor
+
+`qwen3.8-flash-next-quantize.py` creates a data-free `FP8_DYNAMIC` checkpoint from `Qwen/Qwen3.8-Flash-Next`. It uses `Qwen/Qwen3.8-Flash-Next-FP8` for the official FP8 PLE embedding, preserves MTP in BF16, and writes `/models/Qwen3.8-Flash-Next-PTPC-FP8` only after the saved checkpoint passes its audit.
+
+Use Transformers `5.16.x`, llmcompressor `0.13.x`, compressed-tensors `0.18.x`, tokenizers `0.23.x`
+
+```bash
+pip install transformers==5.16 llmcompressor==0.13 compressed-tensors==0.18 tokenizers==0.23
+```
+
+```bash
+python3 qwen3.8-flash-next-quantize.py
+```
