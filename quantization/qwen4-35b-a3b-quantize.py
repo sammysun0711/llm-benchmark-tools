@@ -26,6 +26,7 @@ import argparse
 import gc
 import importlib.metadata
 import json
+import math
 import os
 import re
 import shutil
@@ -363,11 +364,15 @@ def check_quantized_values(output, source, device: str) -> dict:
         expected_scale = reference.abs().amax(dim=1, keepdim=True) / torch.finfo(torch.float8_e4m3fn).max
         nonzero = expected_scale > 0
         scale_dev = ((scale - expected_scale).abs() / expected_scale.clamp_min(1e-30))[nonzero]
+        scale_dev = scale_dev.max().item() if scale_dev.numel() else 0.0
+        # Python max() keeps the previous value when the new one is NaN.
+        if not (math.isfinite(rel_err) and math.isfinite(scale_dev)):
+            fail(f"Non-finite dequantization error or scale deviation: {module_name}")
         entry = stats[kind]
         entry["tensors"] += 1
         entry["sum_rel_err"] += rel_err
         entry["max_rel_err"] = max(entry["max_rel_err"], rel_err)
-        entry["max_scale_dev"] = max(entry["max_scale_dev"], scale_dev.max().item() if scale_dev.numel() else 0.0)
+        entry["max_scale_dev"] = max(entry["max_scale_dev"], scale_dev)
 
     layer_prefix = "model.language_model.layers"
     for layer in range(EXPECTED_LAYERS):
