@@ -20,6 +20,13 @@ The script verifies every FP8 weight and scale against the BF16 source, checks t
 
 The published checkpoint scored **96.06% (1,267/1,319)** on GSM8K with five training examples as demonstrations and greedy decoding. SGLang ran on two MI308X GPUs with AITER attention and MoE, `AITER_MOE_PADDING_SIZE=64`, and radix cache enabled. [Checkpoint and model card](https://huggingface.co/sammysun0711/Qwen3-30B-A3B-Instruct-2507-PTPC-FP8)
 
+The GSM8K run used the following fork revisions. Both repositories were checked out at detached HEADs. The SGLang working tree also contained local packaging changes and untracked HIP kernel files.
+
+| Runtime checkout | Source branch | Commit |
+| --- | --- | --- |
+| `/opt/sglang` (`apinge/sglang`) | `qwen4_v0.5.21` | [7847263a4aad2619f395c994f2fada32e4b7ba50](https://github.com/apinge/sglang/commit/7847263a4aad2619f395c994f2fada32e4b7ba50) |
+| `/opt/aiter` (`apinge/aiter`) | `qwen38-flash-next-dev` | [6f3c963dad093296ccfc18e1d8cec19c089f5498](https://github.com/apinge/aiter/commit/6f3c963dad093296ccfc18e1d8cec19c089f5498) |
+
 ## Qwen3-Omni-30B-A3B-Instruct PTPC FP8 Quantization with llm-compressor
 1. Launch sglang docker image
 ```bash
