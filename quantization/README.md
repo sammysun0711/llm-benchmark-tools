@@ -1,3 +1,25 @@
+## Qwen3-30B-A3B-Instruct-2507 PTPC FP8
+
+`qwen3-30b-instruct-2507-ptpc.py` exports the BF16 Instruct checkpoint in compressed-tensors format using LLM Compressor's data-free `FP8_DYNAMIC` recipe. Weights use static per-output-channel scales and activations use dynamic per-token scales. The script quantizes 18,432 expert projections and 192 attention projections. All 48 MoE routers and the language-model head remain in BF16.
+
+The following commands run from the repository root. The tested environment used Python 3.10, ROCm PyTorch 2.12.0 and one MI308X for quantization. The virtual environment reuses the installed ROCm PyTorch build.
+
+```bash
+python3 -m venv --system-site-packages "$HOME/.venvs/qwen3-ptpc"
+source "$HOME/.venvs/qwen3-ptpc/bin/activate"
+python -m pip install llmcompressor==0.14.0.1 compressed-tensors==0.19.0 \
+  transformers==5.16.0 tokenizers==0.23.3
+
+hf download Qwen/Qwen3-30B-A3B-Instruct-2507 \
+  --revision 0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe \
+  --local-dir /models/Qwen3-30B-A3B-Instruct-2507
+HIP_VISIBLE_DEVICES=0 python quantization/qwen3-30b-instruct-2507-ptpc.py
+```
+
+The script verifies every FP8 weight and scale against the BF16 source, checks the remaining tensors for exact equality, and writes `ptpc_quantization_manifest.json` before renaming the staging directory to `/models/Qwen3-30B-A3B-Instruct-2507-PTPC-FP8`. Use `--source` and `--output` for other paths. If the save completed but the audit was interrupted, rerun with the same paths and `--finalize-only`.
+
+The published checkpoint scored **96.06% (1,267/1,319)** on GSM8K with five training examples as demonstrations and greedy decoding. SGLang ran on two MI308X GPUs with AITER attention and MoE, `AITER_MOE_PADDING_SIZE=64`, and radix cache enabled. [Checkpoint and model card](https://huggingface.co/sammysun0711/Qwen3-30B-A3B-Instruct-2507-PTPC-FP8)
+
 ## Qwen3-Omni-30B-A3B-Instruct PTPC FP8 Quantization with llm-compressor
 1. Launch sglang docker image
 ```bash
